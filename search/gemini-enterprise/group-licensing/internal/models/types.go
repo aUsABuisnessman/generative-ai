@@ -54,19 +54,20 @@ type LicenseUpdate struct {
 	UserEmail         string
 	SKU               SKU
 	Location          Location
-	LicenseConfigPath string // revokes only: resource path from UserLicense
+	LicenseConfigPath string // revokes and direct_law join only: resource path from UserLicense
 	Action            LicenseAction
 }
 
 // LicenseConfigKey identifies a license configuration by its SKU, project
 // number, and location. It is used as the key in a LicenseConfigIndex.
-// ProjectNumber is the numeric GCP project number (e.g. "415104041262"), not
+// ProjectNumber is the numeric Google Cloud project number (e.g. "415104041262"), not
 // the human-readable project ID — the Discovery Engine API uses numbers in
 // licenseConfig resource paths.
 type LicenseConfigKey struct {
-	SKU           SKU
-	ProjectNumber string
-	Location      Location
+	SKU            SKU
+	SubscriptionID string // only used in direct_law join mode, admin-specifies the {uuid} in licenseConfigs/{uuid}
+	ProjectNumber  string
+	Location       Location
 }
 
 // LicenseConfigEntry holds the full licenseConfig resource path and the number

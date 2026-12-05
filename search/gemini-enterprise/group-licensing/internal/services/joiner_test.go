@@ -25,9 +25,9 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	"github.com/cloud-gtm/gemini-box-office/internal/config"
-	"github.com/cloud-gtm/gemini-box-office/internal/models"
-	"github.com/cloud-gtm/gemini-box-office/internal/models/dto"
+	"github.com/GoogleCloudPlatform/generative-ai/search/gemini-enterprise/group-licensing/internal/config"
+	"github.com/GoogleCloudPlatform/generative-ai/search/gemini-enterprise/group-licensing/internal/models"
+	"github.com/GoogleCloudPlatform/generative-ai/search/gemini-enterprise/group-licensing/internal/models/dto"
 )
 
 // boolPtr is a helper that returns a pointer to the given bool value.
@@ -55,7 +55,7 @@ const projectNumber = "123456789"
 // billing account with one subscription per SKU+project+location.
 func licenseIndexForProject(number string) models.LicenseConfigIndex {
 	return models.LicenseConfigIndex{
-		{SKU: models.SKUAgentspaceBusiness, ProjectNumber: number, Location: models.LocationGlobal}: {{Path: "projects/" + number + "/locations/global/licenseConfigs/biz-config", AllocatedCount: 100}},
+		{SKU: models.SKUGeminiBusiness, ProjectNumber: number, Location: models.LocationGlobal}: {{Path: "projects/" + number + "/locations/global/licenseConfigs/biz-config", AllocatedCount: 100}},
 		{SKU: models.SKUEnterprise, ProjectNumber: number, Location: models.LocationGlobal}:         {{Path: "projects/" + number + "/locations/global/licenseConfigs/ent-config", AllocatedCount: 50}},
 	}
 }
@@ -78,7 +78,7 @@ func TestJoinerService_Run_HappyPath_SKUPrecedence(t *testing.T) {
 		userBoth    = "both@example.com"
 	)
 
-	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ").
+	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ", false).
 		Return(licenseIndexForProject(projectNumber), nil)
 	rm.On("ResolveProjectNumber", mock.Anything, projectID).Return(projectNumber, nil)
 
@@ -113,7 +113,7 @@ func TestJoinerService_Run_HappyPath_SKUPrecedence(t *testing.T) {
 
 	cfg := newJoinerConfig(map[string]config.ProjectConfig{
 		projectID: {
-			{SubscriptionTier: models.SKUAgentspaceBusiness, Location: models.LocationGlobal, Groups: []string{groupBiz}},
+			{SubscriptionTier: models.SKUGeminiBusiness, Location: models.LocationGlobal, Groups: []string{groupBiz}},
 			{SubscriptionTier: models.SKUEnterprise, Location: models.LocationGlobal, Groups: []string{groupEnt}},
 		},
 	})
@@ -145,7 +145,7 @@ func TestJoinerService_Run_DryRun_NoAPIWrite(t *testing.T) {
 		group     = "grp@example.com"
 	)
 
-	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ").
+	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ", false).
 		Return(licenseIndexForProject(projectNumber), nil)
 	rm.On("ResolveProjectNumber", mock.Anything, projectID).Return(projectNumber, nil)
 
@@ -156,7 +156,7 @@ func TestJoinerService_Run_DryRun_NoAPIWrite(t *testing.T) {
 
 	cfg := newJoinerConfig(map[string]config.ProjectConfig{
 		projectID: {
-			{SubscriptionTier: models.SKUAgentspaceBusiness, Location: models.LocationGlobal, Groups: []string{group}},
+			{SubscriptionTier: models.SKUGeminiBusiness, Location: models.LocationGlobal, Groups: []string{group}},
 		},
 	})
 
@@ -180,12 +180,12 @@ func TestJoinerService_Run_FetchLicenseConfigIndexError_ReturnsError(t *testing.
 	gemini := new(MockGeminiClient)
 	rm := new(MockResourceManagerClient)
 
-	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ").
+	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ", false).
 		Return(models.LicenseConfigIndex(nil), errors.New("billing api unavailable"))
 
 	cfg := newJoinerConfig(map[string]config.ProjectConfig{
 		"proj-x": {
-			{SubscriptionTier: models.SKUAgentspaceBusiness, Location: models.LocationGlobal, Groups: []string{"grp@example.com"}},
+			{SubscriptionTier: models.SKUGeminiBusiness, Location: models.LocationGlobal, Groups: []string{"grp@example.com"}},
 		},
 	})
 
@@ -205,14 +205,14 @@ func TestJoinerService_Run_ResolveProjectNumberError_ReturnsError(t *testing.T) 
 	gemini := new(MockGeminiClient)
 	rm := new(MockResourceManagerClient)
 
-	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ").
+	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ", false).
 		Return(licenseIndexForProject(projectNumber), nil)
 	rm.On("ResolveProjectNumber", mock.Anything, "proj-x").
 		Return("", errors.New("project not found"))
 
 	cfg := newJoinerConfig(map[string]config.ProjectConfig{
 		"proj-x": {
-			{SubscriptionTier: models.SKUAgentspaceBusiness, Location: models.LocationGlobal, Groups: []string{"grp@example.com"}},
+			{SubscriptionTier: models.SKUGeminiBusiness, Location: models.LocationGlobal, Groups: []string{"grp@example.com"}},
 		},
 	})
 
@@ -236,7 +236,7 @@ func TestJoinerService_Run_ListMembersError_ReturnsWrappedError(t *testing.T) {
 		group     = "grp@example.com"
 	)
 
-	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ").
+	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ", false).
 		Return(licenseIndexForProject(projectNumber), nil)
 	rm.On("ResolveProjectNumber", mock.Anything, projectID).Return(projectNumber, nil)
 
@@ -245,7 +245,7 @@ func TestJoinerService_Run_ListMembersError_ReturnsWrappedError(t *testing.T) {
 
 	cfg := newJoinerConfig(map[string]config.ProjectConfig{
 		projectID: {
-			{SubscriptionTier: models.SKUAgentspaceBusiness, Location: models.LocationGlobal, Groups: []string{group}},
+			{SubscriptionTier: models.SKUGeminiBusiness, Location: models.LocationGlobal, Groups: []string{group}},
 		},
 	})
 
@@ -270,7 +270,7 @@ func TestJoinerService_Run_BatchUpdateError_ReturnsError(t *testing.T) {
 		group     = "grp@example.com"
 	)
 
-	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ").
+	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ", false).
 		Return(licenseIndexForProject(projectNumber), nil)
 	rm.On("ResolveProjectNumber", mock.Anything, projectID).Return(projectNumber, nil)
 
@@ -284,7 +284,7 @@ func TestJoinerService_Run_BatchUpdateError_ReturnsError(t *testing.T) {
 
 	cfg := newJoinerConfig(map[string]config.ProjectConfig{
 		projectID: {
-			{SubscriptionTier: models.SKUAgentspaceBusiness, Location: models.LocationGlobal, Groups: []string{group}},
+			{SubscriptionTier: models.SKUGeminiBusiness, Location: models.LocationGlobal, Groups: []string{group}},
 		},
 	})
 
@@ -313,7 +313,7 @@ func TestJoinerService_Run_MultiPagePagination_AllMembersCollected(t *testing.T)
 		tokenP1   = "page-token-1"
 	)
 
-	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ").
+	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ", false).
 		Return(licenseIndexForProject(projectNumber), nil)
 	rm.On("ResolveProjectNumber", mock.Anything, projectID).Return(projectNumber, nil)
 
@@ -333,7 +333,7 @@ func TestJoinerService_Run_MultiPagePagination_AllMembersCollected(t *testing.T)
 
 	cfg := newJoinerConfig(map[string]config.ProjectConfig{
 		projectID: {
-			{SubscriptionTier: models.SKUAgentspaceBusiness, Location: models.LocationGlobal, Groups: []string{group}},
+			{SubscriptionTier: models.SKUGeminiBusiness, Location: models.LocationGlobal, Groups: []string{group}},
 		},
 	})
 
@@ -361,7 +361,7 @@ func TestJoinerService_Run_EmptyGroup_NoBatchCall(t *testing.T) {
 		group     = "empty@example.com"
 	)
 
-	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ").
+	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ", false).
 		Return(models.LicenseConfigIndex{}, nil)
 	rm.On("ResolveProjectNumber", mock.Anything, projectID).Return(projectNumber, nil)
 
@@ -370,7 +370,7 @@ func TestJoinerService_Run_EmptyGroup_NoBatchCall(t *testing.T) {
 
 	cfg := newJoinerConfig(map[string]config.ProjectConfig{
 		projectID: {
-			{SubscriptionTier: models.SKUAgentspaceBusiness, Location: models.LocationGlobal, Groups: []string{group}},
+			{SubscriptionTier: models.SKUGeminiBusiness, Location: models.LocationGlobal, Groups: []string{group}},
 		},
 	})
 
@@ -397,7 +397,7 @@ func TestJoinerService_Run_ContextCancelled_ReturnsError(t *testing.T) {
 
 	cfg := newJoinerConfig(map[string]config.ProjectConfig{
 		"proj-ctx-joiner": {
-			{SubscriptionTier: models.SKUAgentspaceBusiness, Location: models.LocationGlobal, Groups: []string{"grp@example.com"}},
+			{SubscriptionTier: models.SKUGeminiBusiness, Location: models.LocationGlobal, Groups: []string{"grp@example.com"}},
 		},
 	})
 
@@ -423,7 +423,7 @@ func TestJoinerService_Run_GroupTypeMembersIgnored(t *testing.T) {
 		group     = "parent@example.com"
 	)
 
-	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ").
+	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ", false).
 		Return(licenseIndexForProject(projectNumber), nil)
 	rm.On("ResolveProjectNumber", mock.Anything, projectID).Return(projectNumber, nil)
 
@@ -439,7 +439,7 @@ func TestJoinerService_Run_GroupTypeMembersIgnored(t *testing.T) {
 
 	cfg := newJoinerConfig(map[string]config.ProjectConfig{
 		projectID: {
-			{SubscriptionTier: models.SKUAgentspaceBusiness, Location: models.LocationGlobal, Groups: []string{group}},
+			{SubscriptionTier: models.SKUGeminiBusiness, Location: models.LocationGlobal, Groups: []string{group}},
 		},
 	})
 
@@ -471,7 +471,7 @@ func TestJoinerService_Run_LicensePoolExhausted_TrimsAndSoftFails(t *testing.T) 
 		allocatedStr = "50"
 	)
 
-	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ").
+	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ", false).
 		Return(licenseIndexForProject(projectNumber), nil)
 	rm.On("ResolveProjectNumber", mock.Anything, projectID).Return(projectNumber, nil)
 
@@ -494,10 +494,13 @@ func TestJoinerService_Run_LicensePoolExhausted_TrimsAndSoftFails(t *testing.T) 
 	gemini.On("FetchLicenseUsageStats", mock.Anything, projectNumber, models.LocationGlobal).
 		Return(map[string]int64{configPath: 48}, nil)
 
-	// Trimmed retry with exactly 2 users.
+	// 1-by-1 retry: 2 users succeed, 3rd user hits exhaustion and breaks loop.
 	gemini.On("BatchUpdateUserLicenses", mock.Anything, projectID, models.LocationGlobal, mock.MatchedBy(func(updates []models.LicenseUpdate) bool {
-		return len(updates) == 2
-	})).Return(nil).Once()
+		return len(updates) == 1
+	})).Return(nil).Times(2)
+	gemini.On("BatchUpdateUserLicenses", mock.Anything, projectID, models.LocationGlobal, mock.MatchedBy(func(updates []models.LicenseUpdate) bool {
+		return len(updates) == 1
+	})).Return(models.ErrLicensesExhausted).Once()
 
 	cfg := newJoinerConfig(map[string]config.ProjectConfig{
 		projectID: {
@@ -533,7 +536,7 @@ func TestJoinerService_Run_LicensePoolFullyExhausted_AllSoftFailed(t *testing.T)
 		configPath = "projects/" + projectNumber + "/locations/global/licenseConfigs/ent-config"
 	)
 
-	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ").
+	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ", false).
 		Return(licenseIndexForProject(projectNumber), nil)
 	rm.On("ResolveProjectNumber", mock.Anything, projectID).Return(projectNumber, nil)
 
@@ -552,6 +555,11 @@ func TestJoinerService_Run_LicensePoolFullyExhausted_AllSoftFailed(t *testing.T)
 	gemini.On("FetchLicenseUsageStats", mock.Anything, projectNumber, models.LocationGlobal).
 		Return(map[string]int64{configPath: 50}, nil)
 
+	// 1-by-1 retry: first user immediately hits exhaustion and breaks loop.
+	gemini.On("BatchUpdateUserLicenses", mock.Anything, projectID, models.LocationGlobal, mock.MatchedBy(func(updates []models.LicenseUpdate) bool {
+		return len(updates) == 1
+	})).Return(models.ErrLicensesExhausted).Once()
+
 	cfg := newJoinerConfig(map[string]config.ProjectConfig{
 		projectID: {
 			{SubscriptionTier: models.SKUEnterprise, Location: models.LocationGlobal, Groups: []string{group}},
@@ -565,8 +573,8 @@ func TestJoinerService_Run_LicensePoolFullyExhausted_AllSoftFailed(t *testing.T)
 	assert.Equal(t, 0, resp.LicensesGranted)
 	assert.Equal(t, 2, resp.LicensesSoftFailed)
 
-	// No trimmed retry should have been issued.
-	gemini.AssertNumberOfCalls(t, "BatchUpdateUserLicenses", 1)
+	// 1 initial batch call + 1 single-user retry call that hit exhaustion.
+	gemini.AssertNumberOfCalls(t, "BatchUpdateUserLicenses", 2)
 	gemini.AssertExpectations(t)
 	rm.AssertExpectations(t)
 }
@@ -586,7 +594,7 @@ func TestJoinerService_Run_LicensePoolExhausted_UsageStatsFails_ReturnsError(t *
 		group     = "grp@example.com"
 	)
 
-	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ").
+	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ", false).
 		Return(licenseIndexForProject(projectNumber), nil)
 	rm.On("ResolveProjectNumber", mock.Anything, projectID).Return(projectNumber, nil)
 
@@ -632,7 +640,7 @@ func TestJoinerService_Run_LicensePoolExhausted_DryRun_NoFetchOrRetry(t *testing
 		group     = "grp@example.com"
 	)
 
-	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ").
+	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ", false).
 		Return(licenseIndexForProject(projectNumber), nil)
 	rm.On("ResolveProjectNumber", mock.Anything, projectID).Return(projectNumber, nil)
 
@@ -687,7 +695,7 @@ func TestJoinerService_Run_TwoPools_FirstExhausted_SpillsToSecond(t *testing.T) 
 		},
 	}
 
-	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ").
+	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ", false).
 		Return(twoPoolIndex, nil)
 	rm.On("ResolveProjectNumber", mock.Anything, projectID).Return(projectNumber, nil)
 
@@ -708,10 +716,13 @@ func TestJoinerService_Run_TwoPools_FirstExhausted_SpillsToSecond(t *testing.T) 
 	gemini.On("FetchLicenseUsageStats", mock.Anything, projectNumber, models.LocationGlobal).
 		Return(map[string]int64{pathPoolA: 0}, nil)
 
-	// Trimmed retry: 2 users against pool A → success.
+	// 1-by-1 retry against pool A: 2 users succeed, 3rd user hits exhaustion and breaks loop.
 	gemini.On("BatchUpdateUserLicenses", mock.Anything, projectID, models.LocationGlobal, mock.MatchedBy(func(updates []models.LicenseUpdate) bool {
-		return len(updates) == 2 && updates[0].LicenseConfigPath == pathPoolA
-	})).Return(nil).Once()
+		return len(updates) == 1 && updates[0].LicenseConfigPath == pathPoolA
+	})).Return(nil).Times(2)
+	gemini.On("BatchUpdateUserLicenses", mock.Anything, projectID, models.LocationGlobal, mock.MatchedBy(func(updates []models.LicenseUpdate) bool {
+		return len(updates) == 1 && updates[0].LicenseConfigPath == pathPoolA
+	})).Return(models.ErrLicensesExhausted).Once()
 
 	// Spill: remaining 2 users against pool B → success.
 	gemini.On("BatchUpdateUserLicenses", mock.Anything, projectID, models.LocationGlobal, mock.MatchedBy(func(updates []models.LicenseUpdate) bool {
@@ -759,7 +770,7 @@ func TestJoinerService_Run_TwoPools_BothExhausted_AllSoftFailed(t *testing.T) {
 		},
 	}
 
-	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ").
+	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ", false).
 		Return(twoPoolIndex, nil)
 	rm.On("ResolveProjectNumber", mock.Anything, projectID).Return(projectNumber, nil)
 
@@ -779,6 +790,11 @@ func TestJoinerService_Run_TwoPools_BothExhausted_AllSoftFailed(t *testing.T) {
 	gemini.On("FetchLicenseUsageStats", mock.Anything, projectNumber, models.LocationGlobal).
 		Return(map[string]int64{pathPoolA: 5}, nil).Once()
 
+	// 1-by-1 retry against pool A: hits exhaustion immediately.
+	gemini.On("BatchUpdateUserLicenses", mock.Anything, projectID, models.LocationGlobal, mock.MatchedBy(func(updates []models.LicenseUpdate) bool {
+		return len(updates) == 1 && updates[0].LicenseConfigPath == pathPoolA
+	})).Return(models.ErrLicensesExhausted).Once()
+
 	// Spill: all 3 against pool B → exhausted (pool full: 5/5).
 	gemini.On("BatchUpdateUserLicenses", mock.Anything, projectID, models.LocationGlobal, mock.MatchedBy(func(updates []models.LicenseUpdate) bool {
 		return len(updates) == 3 && updates[0].LicenseConfigPath == pathPoolB
@@ -787,6 +803,11 @@ func TestJoinerService_Run_TwoPools_BothExhausted_AllSoftFailed(t *testing.T) {
 	// Usage stats for pool B: 5 used → 0 available.
 	gemini.On("FetchLicenseUsageStats", mock.Anything, projectNumber, models.LocationGlobal).
 		Return(map[string]int64{pathPoolB: 5}, nil).Once()
+
+	// 1-by-1 retry against pool B: hits exhaustion immediately.
+	gemini.On("BatchUpdateUserLicenses", mock.Anything, projectID, models.LocationGlobal, mock.MatchedBy(func(updates []models.LicenseUpdate) bool {
+		return len(updates) == 1 && updates[0].LicenseConfigPath == pathPoolB
+	})).Return(models.ErrLicensesExhausted).Once()
 
 	cfg := newJoinerConfig(map[string]config.ProjectConfig{
 		projectID: {
@@ -830,9 +851,113 @@ func TestJoinerService_collectGroupMembers_PageLimitReached(t *testing.T) {
 	svc := NewJoinerService(idp, gemini, new(MockResourceManagerClient))
 	userBestEntitlement := make(map[string]userEntitlement)
 
-	err := svc.collectGroupMembers(ctx, groupEmail, models.SKUAgentspaceBusiness, models.LocationGlobal, userBestEntitlement)
+	err := svc.collectGroupMembers(ctx, groupEmail, models.SKUGeminiBusiness, "", models.LocationGlobal, userBestEntitlement, false)
 
 	require.NoError(t, err)
 	idp.AssertNumberOfCalls(t, "ListMembers", models.MaxPagesPerGroup)
 	gemini.AssertNotCalled(t, "BatchUpdateUserLicenses")
+}
+
+func TestJoinerService_Run_DirectLaw_HappyPath(t *testing.T) {
+	// Under direct_law mode, the service must resolve licenses using the
+	// admin-specified SubscriptionID rather than matching by SKU, resolving the
+	// correct path from the index and calling BatchUpdateUserLicenses.
+	ctx := context.Background()
+
+	idp := new(MockIdpClient)
+	gemini := new(MockGeminiClient)
+	rm := new(MockResourceManagerClient)
+
+	const (
+		projectID = "proj-direct-law"
+		group     = "direct-grp@example.com"
+		userEmail = "user-dl@example.com"
+		subID     = "sub-uuid-dl-99"
+	)
+
+	// Mocking index returned from Gemini API
+	index := models.LicenseConfigIndex{
+		{SubscriptionID: subID, ProjectNumber: projectNumber, Location: models.LocationGlobal}: {
+			{Path: "projects/" + projectNumber + "/locations/global/licenseConfigs/" + subID, AllocatedCount: 10},
+		},
+	}
+
+	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ", true).Return(index, nil)
+	rm.On("ResolveProjectNumber", mock.Anything, projectID).Return(projectNumber, nil)
+
+	idp.On("ListMembers", mock.Anything, group, "").
+		Return([]models.Member{{Email: userEmail, Type: models.MemberTypeUser}}, "", nil)
+
+	// Assert BatchUpdateUserLicenses matches the resolved Subscription ID path
+	gemini.On("BatchUpdateUserLicenses", mock.Anything, projectID, models.LocationGlobal, mock.MatchedBy(func(updates []models.LicenseUpdate) bool {
+		return len(updates) == 1 &&
+			updates[0].UserEmail == userEmail &&
+			updates[0].LicenseConfigPath == "projects/"+projectNumber+"/locations/global/licenseConfigs/"+subID &&
+			updates[0].Action == models.LicenseActionGrant
+	})).Return(nil)
+
+	cfg := newJoinerConfig(map[string]config.ProjectConfig{
+		projectID: {
+			{
+				SubscriptionTier: models.SKUEnterprise, // Not used for lookup under directLaw
+				SubscriptionID:   func(s string) *string { return &s }(subID),
+				Location:         models.LocationGlobal,
+				Groups:           []string{group},
+			},
+		},
+	})
+
+	svc := NewJoinerService(idp, gemini, rm)
+	resp, err := svc.Run(ctx, cfg, dto.SyncAddRequest{DirectLaw: boolPtr(true)})
+
+	require.NoError(t, err)
+	assert.Equal(t, 1, resp.LicensesGranted)
+	assert.True(t, resp.DirectLaw)
+
+	idp.AssertExpectations(t)
+	gemini.AssertExpectations(t)
+	rm.AssertExpectations(t)
+}
+
+func TestJoinerService_Run_DirectLaw_MissingSubscriptionInIndex(t *testing.T) {
+	// Under direct_law mode, if the admin-specified SubscriptionID does not
+	// exist in the billing config index returned by the API, the service must
+	// fail and return a descriptive error.
+	ctx := context.Background()
+
+	idp := new(MockIdpClient)
+	gemini := new(MockGeminiClient)
+	rm := new(MockResourceManagerClient)
+
+	const (
+		projectID = "proj-missing-dl"
+		group     = "direct-grp@example.com"
+		userEmail = "user-dl@example.com"
+		subID     = "nonexistent-sub-id"
+	)
+
+	// Empty index - no matching subscriptions
+	index := models.LicenseConfigIndex{}
+
+	gemini.On("FetchLicenseConfigIndex", mock.Anything, "ABCDE-12345-FGHIJ", true).Return(index, nil)
+	rm.On("ResolveProjectNumber", mock.Anything, projectID).Return(projectNumber, nil)
+
+	idp.On("ListMembers", mock.Anything, group, "").
+		Return([]models.Member{{Email: userEmail, Type: models.MemberTypeUser}}, "", nil)
+
+	cfg := newJoinerConfig(map[string]config.ProjectConfig{
+		projectID: {
+			{
+				SubscriptionTier: models.SKUEnterprise,
+				SubscriptionID:   func(s string) *string { return &s }(subID),
+				Location:         models.LocationGlobal,
+				Groups:           []string{group},
+			},
+		},
+	})
+
+	svc := NewJoinerService(idp, gemini, rm)
+	_, err := svc.Run(ctx, cfg, dto.SyncAddRequest{DirectLaw: boolPtr(true)})
+
+	require.Error(t, err)
 }

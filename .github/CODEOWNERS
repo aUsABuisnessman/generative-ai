@@ -15,6 +15,7 @@
 /generative-ai/gemini/agent-engine/tutorial_ag2_on_agent_engine.ipynb                                                            @GoogleCloudPlatform/generative-ai-devrel @awaemmanuel
 /generative-ai/gemini/agent-engine/tutorial_alloydb_rag_agent.ipynb                                                              @GoogleCloudPlatform/generative-ai-devrel @averikitsch
 /generative-ai/gemini/agent-engine/tutorial_cloud_sql_pg_rag_agent.ipynb                                                         @GoogleCloudPlatform/generative-ai-devrel @averikitsch
+/generative-ai/gemini/agentic-video/gemini-agentic-video-go                                                                         @GoogleCloudPlatform/generative-ai-devrel @ghchinoy
 /generative-ai/gemini/agents/genai-experience-concierge                                                                          @GoogleCloudPlatform/generative-ai-devrel @pablofgaeta
 /generative-ai/gemini/code-execution                                                                                             @GoogleCloudPlatform/generative-ai-devrel @koverholt
 /generative-ai/gemini/evaluation                                                                                                 @GoogleCloudPlatform/generative-ai-devrel @inardini @jsondai
@@ -25,14 +26,18 @@
 /generative-ai/gemini/mcp/intro_to_mcp.ipynb                                                                                     @GoogleCloudPlatform/generative-ai-devrel @wadave
 /generative-ai/gemini/model-optimizer/intro_model_optimizer.ipynb                                                                @GoogleCloudPlatform/generative-ai-devrel @nardosalemu
 /generative-ai/gemini/multimodal-dataset                                                                                         @GoogleCloudPlatform/generative-ai-devrel @fthoele @cleop-google @diskontinuum
+/generative-ai/gemini/multimodal-live-api/gemini-live-studio/                                                                    @GoogleCloudPlatform/generative-ai-devrel @ghchinoy
+/generative-ai/gemini/multimodal-live-api/wayfinder/                                                                             @GoogleCloudPlatform/generative-ai-devrel @krishchyt
 /generative-ai/gemini/multimodal-live-api/websocket-demo-app/                                                                    @GoogleCloudPlatform/generative-ai-devrel @ZackAkil
 /generative-ai/gemini/rag-engine                                                                                                 @GoogleCloudPlatform/generative-ai-devrel @edtsoi430
 /generative-ai/gemini/rag-engine/rag_engine_cross_corpus_retrieval.ipynb                                                        @GoogleCloudPlatform/generative-ai-devrel @tiger-w-jin
 /generative-ai/gemini/responsible-ai                                                                                             @GoogleCloudPlatform/generative-ai-devrel @iamthuya
 /generative-ai/gemini/responsible-ai/gemini_safety_ratings.ipynb                                                                 @GoogleCloudPlatform/generative-ai-devrel @ghchinoy
 /generative-ai/gemini/sample-apps/finance-advisor-spanner/                                                                       @GoogleCloudPlatform/generative-ai-devrel @anirbanbagchi1979
+/generative-ai/gemini/sample-apps/gemini-mesop-cloudrun                                                                          @GoogleCloudPlatform/generative-ai-devrel @ghchinoy
 /generative-ai/gemini/sample-apps/genai-mlops-tune-and-eval                                                                      @GoogleCloudPlatform/generative-ai-devrel @willisc7
 /generative-ai/gemini/sample-apps/genwealth/                                                                                     @GoogleCloudPlatform/generative-ai-devrel @paulramsey
+/generative-ai/gemini/sample-apps/rosetta-agent-porter                                                            @GoogleCloudPlatform/generative-ai-devrel @lavinigam-gcp
 /generative-ai/gemini/sample-apps/photo-discovery                                                                                @GoogleCloudPlatform/generative-ai-devrel @KhanhNwin @kazunori279
 /generative-ai/gemini/tuning/gemini_supervised_finetuning_text_classification.ipynb                                              @GoogleCloudPlatform/generative-ai-devrel @eliasecchig @gabrielahrlr
 /generative-ai/gemini/tuning/supervised_finetuning_using_gemini.ipynb                                                            @GoogleCloudPlatform/generative-ai-devrel @dmoonat
@@ -59,6 +64,7 @@
 /generative-ai/open-models/use-cases/cloud_run_ollama_gemma2_rag_qa.ipynb                                                        @GoogleCloudPlatform/generative-ai-devrel @eliasecchig
 /generative-ai/search                                                                                                            @GoogleCloudPlatform/generative-ai-devrel @holtskinner
 /generative-ai/search/gemini-enterprise/group-licensing                                                                          @GoogleCloudPlatform/generative-ai-devrel @williamsmt @googlecharles
+/generative-ai/search/gemini-enterprise/ge-demo-generator/                                                                          @GoogleCloudPlatform/generative-ai-devrel @ryotat7
 /generative-ai/search/retrieval-augmented-generation/examples/contract_analysis.ipynb                                            @GoogleCloudPlatform/generative-ai-devrel @guruvittal
 /generative-ai/speech/getting-started                                                                                            @GoogleCloudPlatform/generative-ai-devrel @inardini
 /generative-ai/speech/use-cases/storytelling                                                                                     @GoogleCloudPlatform/generative-ai-devrel @holtskinner
@@ -67,6 +73,7 @@
 /generative-ai/vision/use-cases                                                                                                  @GoogleCloudPlatform/generative-ai-devrel @iamthuya
 /generative-ai/vision/use-cases/hey_llm                                                                                          @GoogleCloudPlatform/generative-ai-devrel @tushuhei
 /generative-ai/vision/sample-apps/V-Start                                                                                        @GoogleCloudPlatform/generative-ai-devrel @WafaeBakkali
+/generative-ai/vision/sample-apps/voxplore/ @GoogleCloudPlatform/generative-ai-devrel @WafaeBakkali
 /generative-ai/open-models/serving/cloud_run_ollama_qwen3_inference.ipynb                                                        @GoogleCloudPlatform/generative-ai-devrel @vladkol
 /generative-ai/open-models/get_started_with_model_garden_sdk.ipynb                                                               @GoogleCloudPlatform/generative-ai-devrel @inardini @lizzij
 /generative-ai/open-models/use-cases/model_garden_litellm_inference.ipynb                                                        @GoogleCloudPlatform/generative-ai-devrel @lizzij
@@ -77,3 +84,9 @@
 /generative-ai/agents/agent_engine/tutorial_bidi_stream_v2.ipynb                                                                 @GoogleCloudPlatform/generative-ai-devrel @ericgribkoff
 /generative-ai/gemini/sample-apps/gemini-live-telephony-app                                                                      @GoogleCloudPlatform/generative-ai-devrel @KVishnuVardhanR
 /generative-ai/search/auto-rag-eval                                                                                              @tanyagoogle
+/generative-ai/agents/personalized-agent-swarms                                                                  @GoogleCloudPlatform/generative-ai-devrel @tanyagoogle @PouyaOmran @soujanyav @olifei
+/generative-ai/gemini/sample-apps/prism-science-explainer                                                                        @GoogleCloudPlatform/generative-ai-devrel @lavinigam-gcp
+/generative-ai/agents/invoice-processing                                                                                         @GoogleCloudPlatform/generative-ai-devrel @tanyagoogle @PouyaOmran
+/generative-ai/agents/self-evolving-ai                                                                                           @GoogleCloudPlatform/generative-ai-devrel @anantnawal
+/generative-ai/agents/agent_engine/tutorial_agent_anomaly_detection.ipynb                                                        @GoogleCloudPlatform/generative-ai-devrel @derekluan
+/generative-ai/agents/pooled-multi-tenant-agents                                                                                 @GoogleCloudPlatform/generative-ai-devrel @jigyasujuneja
